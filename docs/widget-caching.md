@@ -64,9 +64,11 @@ if deployment tooling supplied it consistently, at the cost of a cold widget cac
 on every release. The digest also detects local development edits without requiring
 a new build identifier.
 
-Question moves through the admin controller are blocked by #2172. Model-level moves
-still invalidate both forms, including when performed by maintenance code. Removing
-the organization-name dependency is tracked separately in
+Moving a question or option between forms is not supported through the admin
+controllers (see #2172), so the model callbacks invalidate only the record's current
+form. Maintenance code that reassigns questions or options must also call
+`FormCache.invalidate` for the previous form. Removing the organization-name
+dependency is tracked separately in
 [issue #2173](https://github.com/GSA/touchpoints/issues/2173).
 
 ## Local verification

@@ -154,24 +154,6 @@ RSpec.describe 'Widget output caching', type: :request do
     expect(widget_body).not_to eq(before)
   end
 
-  context 'when a question moves between cached forms' do
-    let(:other_form) { create(:form, organization: form.organization) }
-
-    before do
-      widget_body
-      widget_body(id: other_form.short_uuid)
-      form.questions.first.update!(form: other_form, form_section: other_form.form_sections.first)
-    end
-
-    it 'invalidates the source form' do
-      expect(widget_body).not_to include('Test Open Area email')
-    end
-
-    it 'invalidates the destination form' do
-      expect(widget_body(id: other_form.short_uuid)).to include('Test Open Area email')
-    end
-  end
-
   context 'when sections are reordered through the admin endpoint' do
     let(:first_section) { form.form_sections.first }
     let(:second_section) { form.form_sections.create!(title: 'Second section', position: 2) }
