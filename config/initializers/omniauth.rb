@@ -28,3 +28,11 @@ Rails.application.config.middleware.use OmniAuth::Builder do
   }
 end
 OmniAuth.config.allowed_request_methods = %i[post]
+
+# The Login.gov gem writes symbol keys, but JSON session cookies reload string keys.
+# Start each new sign-in with fresh OIDC data to avoid duplicate JSON keys on retries.
+# Upstream issue: https://github.com/18F/omniauth_login_dot_gov/issues/52
+# This hook runs after request validation and does not run during callbacks.
+OmniAuth.config.before_request_phase = lambda do |env|
+  env['rack.session'].delete('oidc') if env['omniauth.strategy'].name.to_s == 'login_dot_gov'
+end
