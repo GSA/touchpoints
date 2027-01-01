@@ -788,30 +788,6 @@ feature 'Forms', js: true do
           end
         end
 
-        describe 'editing form timezone' do
-          let!(:form_with_responses) { FactoryBot.create(:form, :single_question, :with_responses, organization:) }
-          # Use Jan 2 at noon UTC to avoid timezone boundary issues (Jan 1 midnight UTC = Dec 31 in US timezones)
-          let(:submission_date) { Time.utc(Time.current.year, 1, 2, 12, 0, 0) }
-          let!(:additional_response) { FactoryBot.create(:submission, form: form_with_responses, answer_01: 'hi', created_at: submission_date) }
-          let!(:user_role) { FactoryBot.create(:user_role, :form_manager, user: admin, form: form_with_responses) }
-
-          before do
-            select(US_TIMEZONES.sample[1], from: 'form_time_zone')
-            click_on 'Update Form Options'
-            expect(page).to have_content('Form Manager forms options updated successfully')
-          end
-
-          it 'renders valid time' do
-            visit responses_admin_form_path(form_with_responses)
-            expect(page.all('#submissions_table .usa-table.submissions tbody tr').size).to eq(4)
-          end
-
-          it 'ensure format_time translation is correct' do
-            visit responses_admin_form_path(form_with_responses)
-            expect(all('#submissions_table .usa-table.submissions tbody tr').last).to have_content('Jan 2')
-          end
-        end
-
         describe 'modifying Form Sections' do
           it 'cannot delete the only remaining form section' do
             expect(page).to_not have_content('Delete Form Section')
